@@ -1,0 +1,2 @@
+string texto="abc";
+print(texto*2);

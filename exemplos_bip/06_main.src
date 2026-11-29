@@ -1,0 +1,9 @@
+// Formato mostrado na foto. Saida: 1.
+int main() {
+    int a, b, c;
+    a = 0;
+    b = 1;
+    c = a + b;
+    print(c);
+    return 0;
+}

@@ -1,0 +1,4 @@
+// Digite 2. Saidas: 48, 3.
+int quantidade;
+input(quantidade);
+print(12 << quantidade, 12 >> quantidade);

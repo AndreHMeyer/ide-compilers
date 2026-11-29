@@ -1,0 +1,4 @@
+int x;
+bool condicao=true;
+if(condicao){x=1;}
+print(x);

@@ -1,0 +1,4 @@
+int a=5;
+if(a>3){print(10);}
+if(a<3){print(99);}
+print(20);

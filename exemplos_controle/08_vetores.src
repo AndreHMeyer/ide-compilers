@@ -1,0 +1,7 @@
+int v[4];
+for(int i=0;i<4;i=i+1){v[i]=i+10;}
+int j=0;
+while(j<4){
+    if(v[j]>=12){print(v[j]);}
+    j=j+1;
+}

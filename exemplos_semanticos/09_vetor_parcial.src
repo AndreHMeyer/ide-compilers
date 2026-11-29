@@ -1,0 +1,3 @@
+int vetor[2];
+vetor[0]=1;
+print(vetor[0],vetor[1]);

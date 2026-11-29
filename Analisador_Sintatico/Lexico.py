@@ -31,14 +31,12 @@ class Lexico:
 				break
 
 			else:
-				if self.token_for_state(state) >= 0:
+				if self.token_for_state(state) != None:
 					endState = state
 					end      = self.position
 
-		# Preserva o diagnóstico também quando a entrada acaba no token incompleto.
-		errorState = oldState if state < 0 else state
-		if endState < 0 or (endState != state and self.token_for_state(errorState) == -2):
-			raise LexicalError(SCANNER_ERRORS[errorState], start)
+		if endState < 0 or (endState != state and self.token_for_state(oldState) == -2):
+			raise LexicalError(SCANNER_ERROR[oldState], start)
 
 		self.position = end
 
@@ -53,8 +51,6 @@ class Lexico:
 			return Token(TokenId(token), lexeme, start)
 
 	def next_state(self, c: int, state: int):
-		if c < 0 or c >= len(SCANNER_TABLE[state]):
-			return -1
 		return SCANNER_TABLE[state][c]
 
 	def token_for_state(self, state: int):
@@ -96,3 +92,4 @@ class Lexico:
 			return ord(res)
 		else:
 			return -1
+

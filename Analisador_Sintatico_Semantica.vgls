@@ -1,0 +1,293 @@
+%%%VERSION 3%%%
+#Options
+GenerateScanner = true
+GenerateParser = true
+Language = Python
+ScannerName = Lexico
+ParserName = Sintatico
+SemanticName = Semantico
+ScannerCaseSensitive = true
+ScannerTable = Full
+Input = String
+Parser = SLR
+#RegularDefinitions
+
+#Tokens
+// Alunos:
+// André Hillesheim Meyer
+// Luiz Felipe Mantoani Fantini
+
+// ========================================
+// IDENTIFICADORES
+// ========================================
+
+ID: [a-zA-Z_][a-zA-Z0-9_]*
+
+
+// ========================================
+// PALAVRAS RESERVADAS
+// ========================================
+
+IF = ID : "if"
+ELSE = ID : "else"
+
+INT = ID : "int"
+FLOAT = ID : "float"
+DOUBLE = ID : "double"
+CHAR = ID : "char"
+STRING = ID : "string"
+BOOLEAN = ID : "bool"
+VOID = ID : "void"
+
+WHILE = ID : "while"
+DO = ID : "do"
+FOR = ID : "for"
+
+RETURN = ID : "return"
+
+INPUT = ID : "input"
+PRINT = ID : "print"
+
+TRUE = ID : "true"
+FALSE = ID : "false"
+
+
+// ========================================
+// OPERADORES ARITMETICOS
+// ========================================
+
+SOMA: "+"
+SUB: "-"
+MULT: "*"
+DIV: "/"
+MOD: "%"
+
+
+// ========================================
+// ATRIBUICAO
+// ========================================
+
+ATRIB: "="
+
+
+// ========================================
+// OPERADORES RELACIONAIS
+// ========================================
+
+MAIOR: ">"
+MENOR: "<"
+MAIOR_IGUAL: ">="
+MENOR_IGUAL: "<="
+IGUAL: "=="
+DIF: "!="
+
+
+// ========================================
+// OPERADORES LOGICOS
+// ========================================
+
+AND: "&&"
+OR: "||"
+NOT: "!"
+
+
+// ========================================
+// OPERADORES BIT A BIT
+// ========================================
+
+SHIFT_R: ">>"
+SHIFT_L: "<<"
+BIT_AND: "&"
+BIT_OR: "|"
+BIT_NOT: "~"
+BIT_XOR: "^"
+
+
+// ========================================
+// LITERAIS
+// ========================================
+
+REAL: [0-9]+"."[0-9]+
+BINARIO: "0"[bB][01]+
+HEXA: "0"[xX][0-9a-fA-F]+
+DECIMAL: [0-9]+
+
+CARACTERE: '[^'\n\r]'
+TEXTO: \"[^\"\n\r]*\"
+
+
+// ========================================
+// COMENTARIOS IGNORADOS
+// ========================================
+
+: "/" "/" [^\n\r]*
+:! "/*"([^\*]|"*"+[^\*/])*"*"+"/"
+
+
+// ========================================
+// DELIMITADORES E PONTUADORES
+// ========================================
+
+PONTO: "."
+VIRGULA: ","
+PONTO_VIRGULA: ";"
+DOIS_PONTOS: ":"
+
+ABRE_PAR: "("
+FECHA_PAR: ")"
+
+ABRE_COL: "["
+FECHA_COL: "]"
+
+ABRE_CHAVE: "{"
+FECHA_CHAVE: "}"
+
+
+// ========================================
+// ESPACOS EM BRANCO IGNORADOS
+// ========================================
+
+:[\s\n\t\r]+
+#NonTerminals
+<programa>
+<elementos>
+<elemento>
+<bloco>
+<corpo_funcao>
+<comandos>
+<comando>
+<tipo>
+<nome_declarado>
+<declaracao>
+<lista_declaradores>
+<declarador>
+<nome_uso>
+<atribuicao>
+<atribuicao_sem_pv>
+<lvalue>
+<condicional>
+<laco_while>
+<laco_do>
+<laco_for>
+<for_inicio>
+<for_condicao>
+<for_passo>
+<for_init>
+<entrada>
+<lista_entrada>
+<saida>
+<lista_saida>
+<retorno>
+<subrotina>
+<parametros_opcionais>
+<lista_parametros>
+<parametro>
+<chamada>
+<lista_argumentos>
+<exp>
+<exp1>
+<exp2>
+<exp3>
+<exp4>
+<exp5>
+<exp6>
+<exp7>
+<exp8>
+<exp9>
+<exp10>
+<op_rel>
+<op_neg>
+<op_bitwise>
+<op_arit_baixa>
+<op_arit_alta>
+#Grammar
+<programa> ::= #50 <elementos> #51;
+<elementos> ::= <elementos> <elemento> | <elemento>;
+<elemento> ::= <subrotina> | <comando>;
+
+// Blocos normais abrem escopo; o corpo da funcao usa o escopo dos parametros.
+<bloco> ::= ABRE_CHAVE #30 FECHA_CHAVE #31
+          | ABRE_CHAVE #30 <comandos> FECHA_CHAVE #31;
+<corpo_funcao> ::= ABRE_CHAVE FECHA_CHAVE
+                  | ABRE_CHAVE <comandos> FECHA_CHAVE;
+<comandos> ::= <comandos> <comando> | <comando>;
+<comando> ::= <declaracao> | <atribuicao> | <condicional>
+            | <laco_while> | <laco_do> | <laco_for>
+            | <entrada> | <saida> | <chamada> #28 PONTO_VIRGULA
+            | <retorno> | <bloco>;
+
+<tipo> ::= INT #1 | FLOAT #1 | DOUBLE #1 | CHAR #1 | STRING #1 | BOOLEAN #1;
+<nome_declarado> ::= ID #2;
+<declaracao> ::= <tipo> <lista_declaradores> PONTO_VIRGULA;
+<lista_declaradores> ::= <lista_declaradores> VIRGULA <declarador> | <declarador>;
+<declarador> ::= <nome_declarado> #3
+              | <nome_declarado> #3 ATRIB <exp> #5
+              | <nome_declarado> ABRE_COL #4 <exp> FECHA_COL #6
+              | <nome_declarado> ABRE_COL #4 <exp> FECHA_COL #6 ATRIB <exp> #5;
+
+// Referencias ficam em pilha: v[i + f(x)] nao pode perder o nome de v.
+<nome_uso> ::= ID #20;
+<atribuicao> ::= <atribuicao_sem_pv> PONTO_VIRGULA;
+<atribuicao_sem_pv> ::= <lvalue> ATRIB <exp> #7;
+<lvalue> ::= <nome_uso> #21
+            | <nome_uso> ABRE_COL <exp> FECHA_COL #22;
+
+<condicional> ::= IF ABRE_PAR <exp> FECHA_PAR #32 #40 <bloco> #43
+                | IF ABRE_PAR <exp> FECHA_PAR #32 #40 <bloco> ELSE #42 <bloco> #43;
+<laco_while> ::= WHILE #44 ABRE_PAR <exp> FECHA_PAR #32 <bloco> #45;
+<laco_do> ::= DO #46 <bloco> WHILE ABRE_PAR <exp> FECHA_PAR #32 PONTO_VIRGULA #47;
+
+// Escopo do for inclui inicializacao, condicao, incremento e corpo.
+// O incremento vem antes do corpo no texto: #49/#52 permitem adiar seus efeitos.
+<laco_for> ::= FOR #33 ABRE_PAR <for_inicio> PONTO_VIRGULA #48 <for_condicao> PONTO_VIRGULA #49 <for_passo> FECHA_PAR #52 <bloco> #34;
+<for_inicio> ::= <for_init> | î;
+<for_condicao> ::= <exp> #32 | î;
+<for_passo> ::= <atribuicao_sem_pv> | î;
+<for_init> ::= <atribuicao_sem_pv> | <tipo> <lista_declaradores>;
+
+<entrada> ::= INPUT ABRE_PAR <lista_entrada> FECHA_PAR PONTO_VIRGULA;
+<lista_entrada> ::= <lista_entrada> VIRGULA <lvalue> #8 | <lvalue> #8;
+<saida> ::= PRINT ABRE_PAR <lista_saida> FECHA_PAR PONTO_VIRGULA;
+<lista_saida> ::= <lista_saida> VIRGULA <exp> #9 | <exp> #9;
+<retorno> ::= RETURN PONTO_VIRGULA #18 | RETURN <exp> PONTO_VIRGULA #19;
+
+// O nome e o tipo de retorno sao preservados antes de ler os parametros.
+<subrotina> ::= <tipo> <nome_declarado> ABRE_PAR #10 <parametros_opcionais> FECHA_PAR #14 <corpo_funcao> #15
+              | VOID #1 <nome_declarado> ABRE_PAR #10 <parametros_opcionais> FECHA_PAR #14 <corpo_funcao> #15;
+<parametros_opcionais> ::= <lista_parametros> | î;
+<lista_parametros> ::= <lista_parametros> VIRGULA <parametro> | <parametro>;
+<parametro> ::= <tipo> <nome_declarado> #11
+              | <tipo> <nome_declarado> ABRE_COL #12 FECHA_COL
+              | <tipo> <nome_declarado> ABRE_COL #12 <exp> FECHA_COL #13;
+
+<chamada> ::= <nome_uso> ABRE_PAR #25 FECHA_PAR #27
+            | <nome_uso> ABRE_PAR #25 <lista_argumentos> FECHA_PAR #27;
+<lista_argumentos> ::= <lista_argumentos> VIRGULA <exp> #26 | <exp> #26;
+
+// #60 empilha operador; #71-#79 combinam tipos; #62 aplica operador unario.
+<exp> ::= <exp> OR #60 <exp1> #71 | <exp1>;
+<exp1> ::= <exp1> AND #60 <exp2> #72 | <exp2>;
+<exp2> ::= <exp2> BIT_OR #60 <exp3> #73 | <exp3>;
+<exp3> ::= <exp3> BIT_XOR #60 <exp4> #74 | <exp4>;
+<exp4> ::= <exp4> BIT_AND #60 <exp5> #75 | <exp5>;
+<exp5> ::= <exp5> <op_rel> <exp6> #76 | <exp6>;
+<exp6> ::= <exp6> <op_bitwise> <exp7> #77 | <exp7>;
+<exp7> ::= <exp7> <op_arit_baixa> <exp8> #78 | <exp8>;
+<exp8> ::= <exp8> <op_arit_alta> <exp9> #79 | <exp9>;
+<exp9> ::= <op_neg> <exp9> #62 | <exp10>;
+<exp10> ::= DECIMAL #63 | REAL #64 | BINARIO #63 | HEXA #63
+          | CARACTERE #65 | TEXTO #66 | TRUE #67 | FALSE #67
+          | <nome_uso> #23
+          | <nome_uso> ABRE_COL <exp> FECHA_COL #24
+          | <chamada>
+          | ABRE_PAR <exp> FECHA_PAR;
+<op_rel> ::= MAIOR #60 | MENOR #60 | MAIOR_IGUAL #60 | MENOR_IGUAL #60 | IGUAL #60 | DIF #60;
+<op_neg> ::= SUB #60 | BIT_NOT #60 | NOT #60;
+<op_bitwise> ::= SHIFT_L #60 | SHIFT_R #60;
+<op_arit_baixa> ::= SOMA #60 | SUB #60;
+<op_arit_alta> ::= MULT #60 | DIV #60 | MOD #60;
+
+#SimulatorText
+aW50IHNvbWEoaW50IGEsIGludCBiKSB7IHJldHVybiBhICsgYjsgfQppbnQgeCA9IDI7CmludCB5ID0gc29tYSh4LCAzKTsKcHJpbnQoeSk7Cg==
+#ExtendedOptions
+UseAstLib = false

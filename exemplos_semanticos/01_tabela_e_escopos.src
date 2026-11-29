@@ -1,0 +1,12 @@
+int global=10;
+int soma(int a, int b) {
+    int resultado=a+b;
+    return resultado;
+}
+int numeros[2];
+input(numeros[0],numeros[1]);
+{
+    int global=2;
+    print(global);
+}
+print(global,soma(numeros[0],numeros[1]));

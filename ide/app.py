@@ -23,7 +23,6 @@ DARK_THEME = {
     "selection": "#334f75",
     "success": "#8dd9a8",
     "error": "#ff9a9e",
-    "warning": "#f2ce78",
     "error_line": "#482c35",
 }
 
@@ -76,12 +75,6 @@ class IDEApp:
         )
         style.map("TScrollbar", background=[("active", colors["selection"]), ("pressed", colors["selection"])])
         style.configure("Sash", background=colors["background"], sashthickness=6)
-        style.configure("Treeview", background=colors["editor"], fieldbackground=colors["editor"],
-                        foreground=colors["text"], rowheight=28, font=("TkDefaultFont", 11))
-        style.configure("Treeview.Heading", background=colors["surface"], foreground=colors["text"])
-        style.map("Treeview", background=[("selected", colors["selection"])],
-                  foreground=[("selected", "#ffffff")])
-        style.map("TNotebook.Tab", background=[("selected", colors["surface"])])
 
     def _create_code_font(self) -> font.Font:
         available = set(font.families(self.root))
@@ -148,7 +141,6 @@ class IDEApp:
 
         self.results_tabs = ttk.Notebook(self.panes)
         messages_frame = ttk.Frame(self.results_tabs)
-        self.results_tabs.add(messages_frame, text="Mensagens")
         messages_frame.columnconfigure(0, weight=1)
         messages_frame.rowconfigure(1, weight=1)
         ttk.Label(messages_frame, text="Mensagens", padding=(0, 8)).grid(row=0, column=0, sticky="w")
@@ -166,126 +158,58 @@ class IDEApp:
         self.messages.configure(yscrollcommand=messages_y.set)
         self.messages.tag_configure("success", foreground=DARK_THEME["success"])
         self.messages.tag_configure("error", foreground=DARK_THEME["error"])
-        self.messages.tag_configure("warning", foreground=DARK_THEME["warning"])
-        self._create_symbol_table()
-        self._create_assembly_panel()
-        self.panes.add(self.results_tabs, weight=1)
+        self.messages.tag_configure("warning", foreground="#f2cc60")
+        self.results_tabs.add(messages_frame, text="Mensagens")
+        symbols_frame = ttk.Frame(self.results_tabs)
+        symbols_frame.columnconfigure(0, weight=1)
+        symbols_frame.rowconfigure(0, weight=1)
+        self.symbol_columns = ("nome", "tipo", "modalidade", "escopo", "vetor", "tamanho", "inicializado", "usado", "parametro")
+        self.symbol_table = ttk.Treeview(symbols_frame, columns=self.symbol_columns, show="headings", height=7)
+        headings = ("Nome", "Tipo", "Modalidade", "Escopo", "Vetor", "Tamanho", "Inicializado", "Usado", "Nº parâmetro")
+        for key, title in zip(self.symbol_columns, headings):
+            self.symbol_table.heading(key, text=title)
+            self.symbol_table.column(key, width=110 if key in ("nome", "modalidade", "escopo") else 90, minwidth=65, stretch=True)
+        self.symbol_table.grid(row=0, column=0, sticky="nsew")
+        symbols_y = ttk.Scrollbar(symbols_frame, orient="vertical", command=self.symbol_table.yview)
+        symbols_y.grid(row=0, column=1, sticky="ns")
+        symbols_x = ttk.Scrollbar(symbols_frame, orient="horizontal", command=self.symbol_table.xview)
+        symbols_x.grid(row=1, column=0, sticky="ew")
+        self.symbol_table.configure(yscrollcommand=symbols_y.set, xscrollcommand=symbols_x.set)
+        ttk.Label(symbols_frame, text="Escopos encerrados permanecem visíveis. Em caso de erro, a tabela pode estar parcial.", padding=(4, 4)).grid(row=2, column=0, sticky="w")
+        style = ttk.Style(self.root)
+        style.configure("Treeview", background=DARK_THEME["editor"], fieldbackground=DARK_THEME["editor"], foreground=DARK_THEME["text"], rowheight=25)
+        style.configure("Treeview.Heading", background=DARK_THEME["surface"], foreground=DARK_THEME["text"])
+        style.map("Treeview", background=[("selected", DARK_THEME["selection"])])
+        self.results_tabs.add(symbols_frame, text="Tabela de símbolos")
+        asm_frame = ttk.Frame(self.results_tabs)
+        asm_frame.columnconfigure(0, weight=1)
+        asm_frame.rowconfigure(1, weight=1)
+        asm_toolbar = ttk.Frame(asm_frame, padding=(4, 4))
+        asm_toolbar.grid(row=0, column=0, sticky="ew")
+        ttk.Label(asm_toolbar, text="Assembly BIP IV").pack(side="left")
+        self.save_asm_button = ttk.Button(asm_toolbar, text="Salvar .asm", command=self.save_assembly, state="disabled")
+        self.save_asm_button.pack(side="right", padx=4)
+        self.copy_asm_button = ttk.Button(asm_toolbar, text="Copiar ASM", command=self.copy_assembly, state="disabled")
+        self.copy_asm_button.pack(side="right", padx=4)
+        self.assembly_text = tk.Text(
+            asm_frame, font=self.code_font, wrap="none", state="disabled", height=8,
+            background=DARK_THEME["editor"], foreground=DARK_THEME["text"],
+            selectbackground=DARK_THEME["selection"], padx=12, pady=10)
+        self.assembly_text.grid(row=1, column=0, sticky="nsew")
+        asm_y = ttk.Scrollbar(asm_frame, orient="vertical", command=self.assembly_text.yview)
+        asm_y.grid(row=1, column=1, sticky="ns")
+        asm_x = ttk.Scrollbar(asm_frame, orient="horizontal", command=self.assembly_text.xview)
+        asm_x.grid(row=2, column=0, sticky="ew")
+        self.assembly_text.configure(yscrollcommand=asm_y.set, xscrollcommand=asm_x.set)
+        self.generated_assembly = ""
+        self.assembly_source = None
+        self.results_tabs.add(asm_frame, text="Assembly BIP")
+        self.panes.add(self.results_tabs, weight=2)
 
         self.status = tk.StringVar(value="Pronto. F9 para compilar.")
         ttk.Label(self.root, textvariable=self.status, padding=(14, 5), anchor="w").grid(
             row=3, column=0, sticky="ew",
         )
-
-    def _create_assembly_panel(self) -> None:
-        frame = ttk.Frame(self.results_tabs)
-        frame.columnconfigure(0, weight=1)
-        frame.rowconfigure(1, weight=1)
-        self.results_tabs.add(frame, text="Código Assembly")
-        toolbar = ttk.Frame(frame, padding=(4, 6))
-        toolbar.grid(row=0, column=0, sticky="ew")
-        ttk.Button(toolbar, text="Copiar ASM", command=self.copy_assembly).pack(side="left", padx=(0, 6))
-        ttk.Button(toolbar, text="Salvar ASM", command=self.save_assembly).pack(side="left")
-        self.assembly = tk.Text(
-            frame, font=self.code_font, wrap="none", state="disabled", width=1, height=6,
-            padx=12, pady=10, borderwidth=0, background=DARK_THEME["editor"],
-            foreground=DARK_THEME["text"], selectbackground=DARK_THEME["selection"],
-            selectforeground="#ffffff", inactiveselectbackground=DARK_THEME["selection"],
-        )
-        self.assembly.grid(row=1, column=0, sticky="nsew")
-        scroll_y = ttk.Scrollbar(frame, orient="vertical", command=self.assembly.yview)
-        scroll_y.grid(row=1, column=1, sticky="ns")
-        scroll_x = ttk.Scrollbar(frame, orient="horizontal", command=self.assembly.xview)
-        scroll_x.grid(row=2, column=0, sticky="ew")
-        self.assembly.configure(yscrollcommand=scroll_y.set, xscrollcommand=scroll_x.set)
-
-    def _show_assembly(self, code: str) -> None:
-        self.assembly.configure(state="normal")
-        self.assembly.delete("1.0", "end")
-        self.assembly.insert("1.0", code)
-        self.assembly.configure(state="disabled")
-
-    def _assembly_for_export(self) -> str:
-        if self.editor.edit_modified():
-            self._show_assembly("")
-        code = self.assembly.get("1.0", "end-1c")
-        if not code:
-            messagebox.showinfo("Código Assembly", "Nenhum código assembly disponível. Compile um programa compatível com BIP IV.", parent=self.root)
-        return code
-
-    def copy_assembly(self) -> bool:
-        code = self._assembly_for_export()
-        if not code:
-            return False
-        self.root.clipboard_clear()
-        self.root.clipboard_append(code)
-        self.status.set("Código assembly copiado.")
-        return True
-
-    def save_assembly(self) -> bool:
-        code = self._assembly_for_export()
-        if not code:
-            return False
-        filename = filedialog.asksaveasfilename(
-            parent=self.root, title="Salvar código Assembly BIP IV", defaultextension=".asm",
-            filetypes=[("Assembly BIP", "*.asm"), ("Todos os arquivos", "*.*")],
-            initialfile=(self.current_file.stem if self.current_file else "programa") + ".asm",
-        )
-        if not filename:
-            return False
-        path = Path(filename)
-        if self.current_file and path.resolve() == self.current_file.resolve():
-            messagebox.showerror("Salvar ASM", "Escolha um arquivo diferente do código-fonte original.", parent=self.root)
-            return False
-        try:
-            path.write_text(code, encoding="utf-8", newline="\n")
-        except (OSError, UnicodeError) as error:
-            self._file_error("salvar ASM", error)
-            return False
-        self.status.set(f"Assembly salvo: {path.name}")
-        return True
-
-    def _create_symbol_table(self) -> None:
-        frame = ttk.Frame(self.results_tabs)
-        frame.columnconfigure(0, weight=1)
-        frame.rowconfigure(1, weight=1)
-        self.results_tabs.add(frame, text="Tabela de Símbolos")
-        self.symbol_status = tk.StringVar(value="Nenhuma compilação realizada.")
-        ttk.Label(frame, textvariable=self.symbol_status, padding=(4, 8)).grid(row=0, column=0, sticky="w")
-        columns = ("name", "type", "modality", "scope", "used", "initialized", "line", "column", "detail")
-        self.symbol_tree = ttk.Treeview(frame, columns=columns, show="headings", height=6)
-        for key, title, width in zip(columns,
-                                    ("Identificador", "Tipo", "Modalidade", "Escopo", "Utilizado",
-                                     "Inicializado", "Linha", "Coluna", "Vetor / assinatura"),
-                                    (130, 75, 110, 240, 85, 145, 60, 65, 240)):
-            self.symbol_tree.heading(key, text=title)
-            self.symbol_tree.column(key, width=width, minwidth=50, stretch=False)
-        self.symbol_tree.grid(row=1, column=0, sticky="nsew")
-        scroll_y = ttk.Scrollbar(frame, orient="vertical", command=self.symbol_tree.yview)
-        scroll_y.grid(row=1, column=1, sticky="ns")
-        scroll_x = ttk.Scrollbar(frame, orient="horizontal", command=self.symbol_tree.xview)
-        scroll_x.grid(row=2, column=0, sticky="ew")
-        self.symbol_tree.configure(yscrollcommand=scroll_y.set, xscrollcommand=scroll_x.set)
-
-    def _show_symbols(self, result) -> None:
-        for symbol in result.symbols:
-            initialized = "Sim" if symbol.initialized else "Não"
-            if symbol.is_array and not symbol.initialized and symbol.initialized_elements:
-                initialized = "Parcial: " + ", ".join(map(str, symbol.initialized_elements))
-            if result.symbols_partial:
-                initialized = "Não concluído"
-            detail = symbol.signature
-            if symbol.is_array:
-                detail = f"Tamanho: {symbol.size if symbol.size is not None else 'dinâmico/não especificado'}"
-            self.symbol_tree.insert("", "end", iid=str(symbol.uid), values=(
-                symbol.name, symbol.type, symbol.modality, symbol.scope,
-                "Sim" if symbol.used else "Não", initialized, symbol.line or "", symbol.column or "", detail,
-            ))
-        if result.kind == "empty":
-            self.symbol_status.set("Nenhum código-fonte informado.")
-        elif result.symbols_partial:
-            self.symbol_status.set(f"Tabela parcial — análise interrompida; {len(result.symbols)} símbolo(s).")
-        else:
-            self.symbol_status.set(f"Análise concluída — {len(result.symbols)} símbolo(s), incluindo escopos encerrados.")
 
     def _bind_shortcuts(self) -> None:
         for sequence, command in (
@@ -298,7 +222,7 @@ class IDEApp:
                 return "break"
             # Intercepta antes dos atalhos nativos de Text, como Ctrl+O,
             # que normalmente insere uma quebra de linha no editor.
-            for widget in (self.root, self.editor, self.messages, self.assembly):
+            for widget in (self.root, self.editor, self.messages, self.assembly_text):
                 widget.bind(sequence, invoke)
 
     def _insert_tab(self, event: tk.Event) -> str:
@@ -315,12 +239,11 @@ class IDEApp:
     def _on_modified(self, event: tk.Event) -> None:
         if self.editor.edit_modified():
             self.dirty = True
+            if self.assembly_source != self._source():
+                self._show_assembly("")
             self.editor.edit_modified(False)
             self.editor.tag_remove("error_line", "1.0", "end")
             self.status.set("Código alterado. F9 para compilar.")
-            self._show_assembly("")
-            if self.symbol_tree.get_children():
-                self.symbol_status.set("Resultado da última compilação — código alterado. F9 para atualizar.")
             self._update_title()
 
     def _update_title(self) -> None:
@@ -329,13 +252,51 @@ class IDEApp:
         self.root.title(f"IDE Compiladores - {filename}{marker}")
 
     def _clear_output(self) -> None:
-        self._show_assembly("")
         self.editor.tag_remove("error_line", "1.0", "end")
         self._show_message("")
-        rows = self.symbol_tree.get_children()
-        if rows:
-            self.symbol_tree.delete(*rows)
-        self.symbol_status.set("Nenhuma compilação realizada.")
+        self._show_assembly("")
+        self.symbol_table.delete(*self.symbol_table.get_children())
+        self.results_tabs.tab(1, text="Tabela de símbolos")
+
+    def _show_assembly(self, assembly: str) -> None:
+        self.generated_assembly = assembly
+        self.assembly_source = self._source() if assembly else None
+        self.assembly_text.configure(state="normal")
+        self.assembly_text.delete("1.0", "end")
+        self.assembly_text.insert("1.0", assembly)
+        self.assembly_text.configure(state="disabled")
+        state = "normal" if assembly else "disabled"
+        self.save_asm_button.configure(state=state)
+        self.copy_asm_button.configure(state=state)
+
+    def _assembly_is_current(self) -> bool:
+        if self.assembly_source != self._source():
+            self._show_assembly("")
+        return bool(self.generated_assembly)
+
+    def copy_assembly(self) -> None:
+        if not self._assembly_is_current():
+            return
+        self.root.clipboard_clear()
+        self.root.clipboard_append(self.generated_assembly)
+        self.status.set("Assembly copiado.")
+
+    def save_assembly(self) -> bool:
+        if not self._assembly_is_current():
+            return False
+        filename = filedialog.asksaveasfilename(
+            parent=self.root, title="Salvar assembly BIP", defaultextension=".asm",
+            initialfile=(self.current_file.stem if self.current_file else "programa") + ".asm",
+            filetypes=[("Assembly BIP", "*.asm"), ("Todos os arquivos", "*.*")])
+        if not filename:
+            return False
+        try:
+            Path(filename).write_text(self.generated_assembly, encoding="utf-8")
+        except OSError as error:
+            messagebox.showerror("Erro ao salvar assembly", str(error), parent=self.root)
+            return False
+        self.status.set(f"Assembly salvo: {Path(filename).name}")
+        return True
 
     def _show_message(self, message: str, tag: str = "") -> None:
         self.messages.configure(state="normal")
@@ -348,22 +309,22 @@ class IDEApp:
         # Consome o evento pendente de edição antes de aplicar o novo destaque.
         if self.editor.edit_modified():
             self.dirty = True
+            if self.assembly_source != self._source():
+                self._show_assembly("")
             self.editor.edit_modified(False)
             self._update_title()
         self._clear_output()
         result = compile_source(self._source())
         tag = "success" if result.kind == "success" else "error" if result.kind.endswith("error") else ""
+        if result.kind == "success" and (result.warnings or result.codegen_error):
+            tag = "warning"
         self._show_message(result.message, tag)
-        if result.warnings:
-            self.messages.configure(state="normal")
-            for warning in result.warnings:
-                self.messages.insert("end", "\n" + warning.formatted, ("warning",))
-            self.messages.configure(state="disabled")
-        self._show_symbols(result)
-        self._show_assembly(result.assembly_code)
+        self._show_assembly(result.assembly)
+        for symbol in result.symbols:
+            self.symbol_table.insert("", "end", values=[symbol[key] for key in self.symbol_columns])
+        self.results_tabs.tab(1, text=f"Tabela de símbolos ({len(result.symbols)})")
         self.results_tabs.select(0)
-        count = f" {len(result.warnings)} aviso(s)." if result.warnings else ""
-        self.status.set(result.message.splitlines()[0] + count)
+        self.status.set(result.message.splitlines()[0])
         if result.line is not None:
             start = f"{result.line}.0"
             self.editor.tag_add("error_line", start, f"{start} lineend + 1c")

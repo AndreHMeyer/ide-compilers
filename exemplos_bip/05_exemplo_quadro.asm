@@ -1,0 +1,114 @@
+.data
+v0_i: 0
+v1_a: 0
+v2_b: 0
+v3_c: 0
+v4_d: 0
+v5_v: 0, 0, 0, 0
+v6_x: 0, 0, 0, 0
+v7_z: 0, 0, 0, 0
+tmp0: 0
+tmp1: 0
+tmp2: 0
+.text
+_INICIO:
+    LDI 0
+    STO v0_i
+    LDI 1
+    STO v1_a
+    LDI 1
+    STO v2_b
+    LDI 2
+    STO v3_c
+    LDI 1
+    STO v4_d
+    LDI 0
+    STO tmp0
+    LDI 10
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v6_x
+    LDI 1
+    STO tmp0
+    LDI 20
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v6_x
+    LDI 2
+    STO tmp0
+    LDI 50
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v6_x
+    LDI 3
+    STO tmp0
+    LDI 60
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v6_x
+    LDI 0
+    STO tmp0
+    LDI 1
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v7_z
+    LDI 1
+    STO tmp0
+    LDI 2
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v7_z
+    LDI 2
+    STO tmp0
+    LDI 7
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v7_z
+    LDI 3
+    STO tmp0
+    LDI 8
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v7_z
+    LD v0_i
+    ADDI 1
+    STO tmp0
+    LD v1_a
+    ADD v2_b
+    STO $indr
+    LDV v6_x
+    STO tmp1
+    LD v3_c
+    ADD v4_d
+    SUBI 1
+    STO $indr
+    LDV v7_z
+    STO tmp2
+    LD tmp1
+    SUB tmp2
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v5_v
+    LDI 1
+    STO $indr
+    LDV v5_v
+    STO $out_port
+    HLT 0

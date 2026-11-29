@@ -1,0 +1,4 @@
+// Saidas: 3, 13, 17, 8, -20
+int a = 20, b = 5, c = 2;
+{ int a = 3; print(a); }
+print(a - b - c, a - (b - c), (a - b) - (b + c), -a);

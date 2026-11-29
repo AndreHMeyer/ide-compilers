@@ -1,0 +1,55 @@
+.data
+v0_numero: 0
+v1_valores: 0, 0
+tmp0: 0
+tmp1: 0
+v2_total: 0
+.text
+_INICIO:
+    LD $in_port
+    STO v0_numero
+    LDI 0
+    STO tmp0
+    LD $in_port
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v1_valores
+    LDI 1
+    STO tmp0
+    LD $in_port
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v1_valores
+    LD v0_numero
+    STO tmp0
+    LDI 0
+    STO $indr
+    LDV v1_valores
+    STO tmp1
+    LD tmp0
+    ADD tmp1
+    STO tmp0
+    LDI 1
+    STO $indr
+    LDV v1_valores
+    STO tmp1
+    LD tmp0
+    ADD tmp1
+    STO v2_total
+    LD v0_numero
+    STO $out_port
+    LDI 0
+    STO $indr
+    LDV v1_valores
+    STO $out_port
+    LDI 1
+    STO $indr
+    LDV v1_valores
+    STO $out_port
+    LD v2_total
+    STO $out_port
+    HLT 0
