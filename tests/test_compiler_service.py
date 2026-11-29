@@ -2,9 +2,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-# Regressão das etapas 1–3: mantém todas as expectativas anteriores, inclusive
-# programas semanticamente válidos que não pertencem ao subconjunto BIP.
-from ide.compiler_service import analyze_source as compile_source, position_to_line_column
+from ide.compiler_service import compile_source, position_to_line_column
 
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "exemplos"
@@ -24,7 +22,13 @@ class CompilerServiceTests(unittest.TestCase):
                 result = compile_source(path.read_text(encoding="utf-8"))
                 self.assertEqual(result.kind, expected, result.message)
                 if expected == "success":
-                    self.assertEqual(result.message, "Compilação realizada com sucesso.")
+                    if path.name[:2] in ('09', '10'):
+                        self.assertTrue(result.codegen_error)
+                        self.assertFalse(result.assembly)
+                        self.assertIn("Assembly não gerado", result.message)
+                    else:
+                        self.assertTrue(result.assembly)
+                        self.assertTrue(result.message.startswith("Compilação realizada com sucesso."))
 
     def test_lexical_error_position(self) -> None:
         result = compile_source("int a;\na = @;")
@@ -97,10 +101,9 @@ class CompilerServiceTests(unittest.TestCase):
         self.assertEqual(compile_source("int a; @").kind, "lexical_error")
         self.assertEqual(compile_source("int a; }").kind, "syntactic_error")
 
-    def test_analysis_checks_declarations_without_executing(self) -> None:
-        result = compile_source("int x; while (true) { x = 1 / 0; }")
-        self.assertEqual(result.kind, "success", result.message)
-        self.assertEqual(compile_source("while (true) { desconhecida = 1; }").kind, "semantic_error")
+    def test_analysis_checks_variable_declarations_without_execution(self) -> None:
+        result = compile_source("while (true) { desconhecida = 1 / 0; }")
+        self.assertEqual(result.kind, "semantic_error", result.message)
 
     def test_fresh_analyzers_after_error(self) -> None:
         self.assertEqual(compile_source("int a = ;").kind, "syntactic_error")

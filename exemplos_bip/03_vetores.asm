@@ -1,0 +1,70 @@
+.data
+v0_a: 0
+v1_b: 0
+v2_v: 0, 0, 0
+v3_w: 0, 0
+tmp0: 0
+tmp1: 0
+tmp2: 0
+.text
+_INICIO:
+    LDI 8
+    STO v0_a
+    LDI 0
+    STO tmp0
+    LD v0_a
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v2_v
+    LDI 1
+    STO tmp0
+    LDI 12
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v2_v
+    LDI 0
+    STO tmp0
+    LDI 1
+    STO $indr
+    LDV v2_v
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v3_w
+    LDI 0
+    STO $indr
+    LDV v3_w
+    STO v1_b
+    LDI 2
+    STO tmp0
+    LD v1_b
+    STO tmp1
+    LDI 0
+    STO $indr
+    LDV v2_v
+    STO tmp2
+    LD tmp1
+    SUB tmp2
+    STO tmp1
+    LD tmp0
+    STO $indr
+    LD tmp1
+    STOV v2_v
+    LDI 0
+    STO $indr
+    LDV v2_v
+    STO $out_port
+    LDI 0
+    STO $indr
+    LDV v3_w
+    STO $out_port
+    LDI 2
+    STO $indr
+    LDV v2_v
+    STO $out_port
+    HLT 0

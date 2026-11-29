@@ -1,0 +1,5 @@
+// Digite 7, 12 e -3, nessa ordem. Saidas: 7, 12, -3, 16.
+int numero, valores[2];
+input(numero, valores[0], valores[1]);
+int total = numero + valores[0] + valores[1];
+print(numero, valores[0], valores[1], total);

@@ -1,0 +1,4 @@
+int i=5;
+while(i<3){print(99);}
+for(i=5;i<3;i=i+1){print(99);}
+do{print(i);}while(i<3);

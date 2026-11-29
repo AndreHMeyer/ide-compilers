@@ -1,0 +1,3 @@
+int numero;
+input(numero);
+if(numero>=10){print(1);}else{print(0);}

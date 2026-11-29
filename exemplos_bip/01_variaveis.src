@@ -1,0 +1,6 @@
+// Saidas: 5, 5, 7, 42
+int a, b, c;
+a = 5;
+b = a;
+c = a + b - 3;
+print(a, b, c, 42);

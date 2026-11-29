@@ -1,0 +1,4 @@
+int a=5;
+bool valido=(a>0)&&(a<10);
+if(valido && !(a==3)){print(1);}else{print(0);}
+print(false || valido);
