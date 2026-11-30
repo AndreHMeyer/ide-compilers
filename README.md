@@ -114,22 +114,6 @@ Os comandos globais executam antes de `main`, quando ela existe. A entrada
 aceita `int main()` ou `void main()`, sem parâmetros. Programas sem `main`
 executam os comandos globais.
 
-### Limitações da geração BIP IV
-
-A análise da linguagem aceita construções que não possuem tradução para o alvo.
-Nesses casos, a IDE informa a limitação e não disponibiliza Assembly parcial.
-
-- `float`, `double`, `char` e `string` não são traduzidos pelo gerador.
-- Multiplicação, divisão e resto não são suportados em expressões executáveis.
-- Chamadas recursivas e chamadas explícitas a `main` são rejeitadas.
-- As dimensões de armazenamento dos vetores devem ser constantes. Parâmetros
-  vetoriais podem omitir a dimensão, como em `int valores[]`.
-- Índices dinâmicos não recebem verificação de limites durante a execução.
-- Inteiros usam palavras com sinal de 16 bits, de −32768 a 32767. O programa
-  deve caber em 1.024 palavras de dados e 2.048 instruções, incluindo temporários.
-- Em `int main()`, o retorno explícito deve ser `return 0;`; em `void main()`,
-  use `return;`.
-
 ## Executar o Assembly no Bipide
 
 1. Compile o fonte e salve o `.asm` pela IDE ou pela CLI.
