@@ -1,0 +1,13 @@
+int encontrar(int limite) {
+    for (int i = 0; i < limite; i = i + 1) {
+        if (i == 3) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int main() {
+    print(encontrar(5), encontrar(2));
+    return 0;
+}

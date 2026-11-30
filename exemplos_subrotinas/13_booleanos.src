@@ -1,0 +1,17 @@
+bool positivo(int n) {
+    return n > 0;
+}
+
+bool registrar(bool valor) {
+    print(8);
+    return valor;
+}
+
+int main() {
+    print(positivo(2), positivo(-1));
+    print(false && registrar(true), true || registrar(false));
+    if (registrar(positivo(1))) {
+        print(42);
+    }
+    return 0;
+}

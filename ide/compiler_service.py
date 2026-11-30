@@ -72,11 +72,13 @@ def compile_source(source: str) -> CompilationResult:
         while scanner.next_token() is not None:
             pass
         parser = Sintatico()
-        class SyntaxOnly:
+        actions = []
+        class ActionRecorder:
             def execute_action(self, action, token):
-                pass
-        parser.parse(Lexico(source), SyntaxOnly())
-        parser.parse(Lexico(source), semantic)
+                actions.append((action, token))
+        parser.parse(Lexico(source), ActionRecorder())
+        for action, token in actions:
+            semantic.execute_action(action, token)
         result = CompilationResult("success", "Compilação realizada com sucesso.")
     except LexicalError as error:
         result = _analysis_error(source, error, "lexical_error", "Erro léxico", error.message)
@@ -92,22 +94,18 @@ def compile_source(source: str) -> CompilationResult:
     if result.kind == "success":
         generator = BipGenerator(semantic)
         try:
-            Sintatico().parse(Lexico(source), generator)
+            for action, token in actions:
+                generator.execute_action(action, token)
             result = replace(result, assembly=generator.assembly())
-            # main é chamada automaticamente pelo ponto de entrada do ASM.
-            if generator.main is not None:
-                generator.main.used = True
-                semantic.warnings = [w for w in semantic.warnings
-                                     if not (w['position'] == generator.main.position
-                                             and 'declarado e não usado' in w['message'])]
         except CodeGenerationError as error:
             location = position_to_line_column(source, error.position)
             where = f" (linha {location[0]}, coluna {location[1]})" if location else ""
-            result = replace(result, codegen_error=error.message,
+            line, column = location or (None, None)
+            result = replace(result, codegen_error=error.message, line=line, column=column,
                              message="Análise semântica concluída. Assembly não gerado."
                                      + where + "\n" + error.message)
         except Exception as error:
-            result = replace(result, codegen_error=str(error),
+            result = replace(result, kind="unexpected_error", codegen_error=str(error),
                              message=f"Análise semântica concluída. Falha na geração: {type(error).__name__}: {error}")
     warnings = []
     for warning in semantic.warnings:

@@ -1,0 +1,95 @@
+.data
+v1_a: 0
+v2_b: 0
+tmp0: 0
+tmp1: 0
+const0: 32767
+v4_x: 0
+tmp2: 0
+tmp3: 0
+v6_x: 0
+tmp4: 0
+tmp5: 0
+tmp6: 0
+.text
+_INICIO:
+L3_main:
+    LDI 5
+    STO v6_x
+    LDI 20
+    STO tmp4
+    LD v6_x
+    STO tmp5
+    LD tmp4
+    STO v1_a
+    LD tmp5
+    STO v2_b
+    CALL L1_subtrair
+    STO $out_port
+    LD v6_x
+    STO tmp4
+    LDI 20
+    STO tmp5
+    LD tmp4
+    STO v1_a
+    LD tmp5
+    STO v2_b
+    CALL L1_subtrair
+    STO $out_port
+    LDI 50
+    STO tmp4
+    LDI 10
+    STO tmp5
+    LDI 3
+    STO tmp6
+    LD tmp5
+    STO v1_a
+    LD tmp6
+    STO v2_b
+    CALL L1_subtrair
+    STO tmp5
+    LD tmp4
+    STO v1_a
+    LD tmp5
+    STO v2_b
+    CALL L1_subtrair
+    STO $out_port
+    LD v6_x
+    STO tmp4
+    LD tmp4
+    STO v4_x
+    CALL L2_dobro
+    STO tmp4
+    LD tmp4
+    STO v4_x
+    CALL L2_dobro
+    STO $out_port
+    HLT 0
+L1_subtrair:
+    LD v1_a
+    SUB v2_b
+    STO tmp0
+    AND const0
+    STO tmp1
+    LD tmp0
+    SRL 15
+    ANDI 1
+    SLL 15
+    STO tmp0
+    LD tmp1
+    SUB tmp0
+    RETURN
+L2_dobro:
+    LD v4_x
+    ADD v4_x
+    STO tmp2
+    AND const0
+    STO tmp3
+    LD tmp2
+    SRL 15
+    ANDI 1
+    SLL 15
+    STO tmp2
+    LD tmp3
+    SUB tmp2
+    RETURN

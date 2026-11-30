@@ -71,7 +71,7 @@ class BipCodeTests(unittest.TestCase):
 
     def test_unsupported_never_returns_partial_asm(self):
         for src in ['int x=1;print(x*2);','float x=2.0;','print("a");',
-                    'int f(){return 1;} print(f());','int n=3;int v[n];',
+                    'int f(){return 1;} print(f()*2);','int n=3;int v[n];',
                     'int main(int x){print(x);}', 'print(32768);',
                     'print(1<<-1);', 'print(1<<32768);', 'int v[32768-32767];', 'int main(){return 1;}']:
             with self.subTest(source=src):

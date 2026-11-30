@@ -1,0 +1,12 @@
+int sucessor(int n) {
+    return n + 1;
+}
+
+int deslocar(int n, int bits) {
+    return n >> bits;
+}
+
+int main() {
+    print(sucessor(32767), deslocar(-1, 1), -deslocar(-1, 1));
+    return 0;
+}

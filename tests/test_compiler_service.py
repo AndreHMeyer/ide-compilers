@@ -22,7 +22,7 @@ class CompilerServiceTests(unittest.TestCase):
                 result = compile_source(path.read_text(encoding="utf-8"))
                 self.assertEqual(result.kind, expected, result.message)
                 if expected == "success":
-                    if path.name[:2] in ('09', '10'):
+                    if path.name.startswith('09_'):
                         self.assertTrue(result.codegen_error)
                         self.assertFalse(result.assembly)
                         self.assertIn("Assembly não gerado", result.message)

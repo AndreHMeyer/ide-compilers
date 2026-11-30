@@ -33,11 +33,12 @@ def run(assembly, inputs=()):
             assert line[:-1].lower() not in labels
             labels[line[:-1].lower()] = len(program)
         else:
-            op, arg = line.split()
+            op, _, arg = line.partition(' ')
             program.append((op, arg.lower()))
     assert len(program) <= 2048
     acc, index, pc, status = 0, 0, 0, 0
     inputs, output = iter(inputs), []
+    returns = []
 
     def address(arg, offset=0):
         addr = symbols[arg] + offset
@@ -56,7 +57,13 @@ def run(assembly, inputs=()):
         pc += 1
         if op == 'HLT':
             return output, {name: memory[addr] for name, addr in symbols.items()}, memory
-        if op == 'LDI':
+        if op == 'CALL':
+            returns.append(pc)
+            pc = labels[arg]
+        elif op == 'RETURN':
+            assert not arg and returns, 'RETURN sem CALL correspondente'
+            pc = returns.pop()
+        elif op == 'LDI':
             value = int(arg)
             assert -1024 <= value <= 1023
             acc = value

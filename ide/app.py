@@ -69,6 +69,12 @@ class IDEApp:
         )
         style.configure("TMenubutton", padding=(10, 5), borderwidth=0, arrowcolor=colors["muted"])
         style.map("TMenubutton", background=[("active", colors["surface"])])
+        style.configure("TNotebook.Tab", background=colors["surface"], foreground=colors["text"])
+        style.map(
+            "TNotebook.Tab",
+            background=[("selected", colors["selection"]), ("active", colors["border"])],
+            lightcolor=[],  # Herda a borda escura do tema.
+        )
         style.configure(
             "TScrollbar", background=colors["border"], arrowcolor=colors["muted"],
             borderwidth=0, relief="flat",
@@ -316,7 +322,9 @@ class IDEApp:
         self._clear_output()
         result = compile_source(self._source())
         tag = "success" if result.kind == "success" else "error" if result.kind.endswith("error") else ""
-        if result.kind == "success" and (result.warnings or result.codegen_error):
+        if result.codegen_error:
+            tag = "error"
+        elif result.kind == "success" and result.warnings:
             tag = "warning"
         self._show_message(result.message, tag)
         self._show_assembly(result.assembly)

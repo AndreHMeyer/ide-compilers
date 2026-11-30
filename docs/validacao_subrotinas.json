@@ -1,0 +1,256 @@
+{
+    "completedAtUtc":  "2026-11-29T23:40:38.7607626+00:00",
+    "installation":  "D:\\Bipide",
+    "method":  "BIP.dll, compilacao real ucProgramacao.Executa/Classes.Codigo e instrucoes originais ucBipI.dll, processador 4; sem automatizar botoes/animacoes.",
+    "binaries":  [
+                     {
+                         "Path":  "D:\\Bipide\\BIP.dll",
+                         "Hash":  "254C760C31B60ECEB49B392AE14D2738CCD6EA94DBBFF0DA226CA0869FDEC56A"
+                     },
+                     {
+                         "Path":  "D:\\Bipide\\ucBipI.dll",
+                         "Hash":  "7FA4078C590412C33D29E95B321166504E80E4571D1941B5A7F7C442BF5586C5"
+                     },
+                     {
+                         "Path":  "D:\\Bipide\\Bipide.exe",
+                         "Hash":  "C705E4197D178076143D5A64813FC8BF0EA6F69CE704156352E6B32521C6C197"
+                     },
+                     {
+                         "Path":  "D:\\Bipide\\Classes.dll",
+                         "Hash":  "47CBB882B738808FBF06B010EDFE39DED8E1B5417D7FB6DAD66BFF144D474FC0"
+                     }
+                 ],
+    "passed":  15,
+    "failed":  0,
+    "cases":  [
+                  {
+                      "name":  "01_constante",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  5,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      42
+                                  ],
+                      "verifiedMemoryCells":  0,
+                      "maxCallDepth":  1
+                  },
+                  {
+                      "name":  "02_copia",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  17,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      10,
+                                      100
+                                  ],
+                      "verifiedMemoryCells":  2,
+                      "maxCallDepth":  1
+                  },
+                  {
+                      "name":  "03_expressao",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  54,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      30
+                                  ],
+                      "verifiedMemoryCells":  0,
+                      "maxCallDepth":  1
+                  },
+                  {
+                      "name":  "04_chamada_entre_funcoes",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  37,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      25
+                                  ],
+                      "verifiedMemoryCells":  0,
+                      "maxCallDepth":  2
+                  },
+                  {
+                      "name":  "05_condicional",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  28,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      20
+                                  ],
+                      "verifiedMemoryCells":  0,
+                      "maxCallDepth":  1
+                  },
+                  {
+                      "name":  "06_laco",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  237,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      10
+                                  ],
+                      "verifiedMemoryCells":  0,
+                      "maxCallDepth":  1
+                  },
+                  {
+                      "name":  "07_chamada_aninhada",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  58,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      10
+                                  ],
+                      "verifiedMemoryCells":  0,
+                      "maxCallDepth":  1
+                  },
+                  {
+                      "name":  "10_procedimento",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  9,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      10
+                                  ],
+                      "verifiedMemoryCells":  0,
+                      "maxCallDepth":  1
+                  },
+                  {
+                      "name":  "11_vetores",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  396,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      30,
+                                      99,
+                                      5,
+                                      2,
+                                      119
+                                  ],
+                      "verifiedMemoryCells":  3,
+                      "maxCallDepth":  2
+                  },
+                  {
+                      "name":  "12_retorno_antecipado",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  241,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      3,
+                                      -1
+                                  ],
+                      "verifiedMemoryCells":  0,
+                      "maxCallDepth":  1
+                  },
+                  {
+                      "name":  "13_booleanos",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  88,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      1,
+                                      0,
+                                      0,
+                                      1,
+                                      8,
+                                      42
+                                  ],
+                      "verifiedMemoryCells":  0,
+                      "maxCallDepth":  1
+                  },
+                  {
+                      "name":  "14_limites",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  103,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      -32768,
+                                      32767,
+                                      -32767
+                                  ],
+                      "verifiedMemoryCells":  0,
+                      "maxCallDepth":  1
+                  },
+                  {
+                      "name":  "15_ordem",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  129,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      15,
+                                      -15,
+                                      43,
+                                      20
+                                  ],
+                      "verifiedMemoryCells":  0,
+                      "maxCallDepth":  1
+                  },
+                  {
+                      "name":  "16_chamadas_em_laco",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  118,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      10,
+                                      10,
+                                      10
+                                  ],
+                      "verifiedMemoryCells":  0,
+                      "maxCallDepth":  2
+                  },
+                  {
+                      "name":  "17_locais",
+                      "assembled":  true,
+                      "halted":  true,
+                      "steps":  102,
+                      "inputs":  [
+
+                                 ],
+                      "outputs":  [
+                                      12,
+                                      0
+                                  ],
+                      "verifiedMemoryCells":  0,
+                      "maxCallDepth":  1
+                  }
+              ]
+}

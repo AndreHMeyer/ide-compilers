@@ -1,0 +1,8 @@
+int constante() {
+    return 42;
+}
+
+int main() {
+    print(constante());
+    return 0;
+}

@@ -1,0 +1,13 @@
+int lerLocal(bool preencher) {
+    int numero, vetor[2];
+    if (preencher) {
+        numero = 5;
+        vetor[1] = 7;
+    }
+    return numero + vetor[1];
+}
+
+int main() {
+    print(lerLocal(true), lerLocal(false));
+    return 0;
+}

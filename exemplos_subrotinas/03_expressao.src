@@ -1,0 +1,11 @@
+int dobro(int valor) {
+    return valor + valor;
+}
+
+int main() {
+    int resultado = dobro(10) + dobro(5);
+
+    print(resultado);
+
+    return 0;
+}

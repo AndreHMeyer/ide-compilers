@@ -1,0 +1,15 @@
+int somatorio(int limite) {
+    int soma = 0;
+
+    for (int i = 0; i < limite; i = i + 1) {
+        soma = soma + i;
+    }
+
+    return soma;
+}
+
+int main() {
+    print(somatorio(5));
+
+    return 0;
+}

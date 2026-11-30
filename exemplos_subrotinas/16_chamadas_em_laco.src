@@ -1,0 +1,20 @@
+void ignorada() {
+    print(99);
+}
+
+void mostrar() {
+    print(10);
+}
+
+void repetir(int vezes) {
+    while (vezes > 0) {
+        mostrar();
+        vezes = vezes - 1;
+    }
+    return;
+}
+
+int main() {
+    repetir(3);
+    return 0;
+}

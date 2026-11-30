@@ -1,8 +1,9 @@
-# IDE Compiladores — quatro etapas e Assembly BIP IV
+# IDE Compiladores — sexta etapa e Assembly BIP IV
 
 Compilador acadêmico com interface desktop Python/Tkinter. O botão **Compilar
-(F9)** integra quatro etapas: scanner léxico gerado pelo WebGALS, parser SLR(1),
-análise semântica e geração de assembly BIP IV a partir das ações da gramática.
+(F9)** integra o scanner e o parser SLR(1) do WebGALS, a análise semântica e a
+geração de assembly BIP IV. A quinta etapa acrescentou o controle de fluxo.
+A sexta gera sub-rotinas, parâmetros por cópia e retornos em expressões.
 
 A aplicação analisa o programa e gera assembly. A execução de `input` e `print`
 acontece no **Bipide 3.0**, pelas portas de entrada e saída. A IDE não interpreta
@@ -44,7 +45,7 @@ A aba **Código Assembly** usa fonte monoespaçada de 14 pontos, somente leitura
 com rolagem horizontal e vertical. **Copiar ASM** copia o conteúdo inteiro;
 **Salvar ASM** exporta exatamente esse conteúdo em UTF-8, sem modificar o fonte.
 Compilações malsucedidas, edições, Novo e Abrir limpam o assembly anterior.
-Sem resultado disponível, os botões orientam a compilar primeiro.
+Os botões de cópia e exportação ficam disponíveis enquanto o assembly corresponde ao fonte.
 
 | Ação | Atalho |
 | --- | --- |
@@ -58,6 +59,57 @@ Sem resultado disponível, os botões orientam a compilar primeiro.
 Preservados: UTF-8/BOM e quebras de linha do Windows, desfazer/refazer, tabulações
 visuais de quatro espaços, título com alterações pendentes, confirmação de
 salvar/descartar/cancelar, tratamento de falhas de arquivo e mensagens somente leitura.
+
+## Funções e procedimentos
+
+Declare a rotina antes da chamada. Parâmetros escalares e vetoriais de `int` e
+`bool` recebem cópias. As expressões avaliam os argumentos da esquerda para a
+direita. Funções podem combinar chamadas com atribuições, índices, condições,
+laços e retornos antecipados. Procedimentos usam `void`.
+
+```c
+int dobro(int x) {
+    return x + x;
+}
+
+int main() {
+    print(dobro(dobro(5)));
+    return 0;
+}
+```
+
+O exemplo escreve `20`. Em `.text`, o código global precede a entrada em
+`main`. As demais rotinas ficam depois do encerramento e são alcançadas por
+`CALL`. O resultado volta no acumulador. A análise identifica a rotina e o
+argumento com erro e a IDE mostra a localização no fonte.
+
+O serviço de compilação está em `ide/compiler_service.py`, as regras de símbolos,
+tipos e fluxos em `Analisador_Sintatico/Semantico.py` e a IR e o emissor em
+`ide/bip_codegen.py`. A IDE e a CLI consomem o mesmo resultado.
+
+```console
+python gerar_asm.py exemplos_subrotinas/07_chamada_aninhada.src
+python -m unittest discover -v
+python -m unittest tests.test_subrotinas -v
+```
+
+No Windows com Bipide instalado, execute também o roteiro com os componentes originais.
+
+```powershell
+powershell -NoProfile -STA -ExecutionPolicy Bypass -File tests/run_bipide.ps1 -BipidePath D:\Bipide
+```
+
+Os exemplos das etapas 4, 5 e 6 ficam em [exemplos_bip](exemplos_bip/),
+[exemplos_controle](exemplos_controle/) e [exemplos_subrotinas](exemplos_subrotinas/).
+Consulte a convenção, os limites do alvo, os cinco requisitos e as saídas verificadas
+no [relatório técnico da sexta etapa](docs/subrotinas.md).
+
+<details>
+<summary>Histórico das etapas 1 a 4, com a estrutura e os resultados registrados naquela revisão</summary>
+
+Os caminhos e comandos abaixo pertencem à revisão histórica `52fefb6`.
+Para consultar um arquivo daquela entrega, use por exemplo
+`git show 52fefb6:docs/bip_iv.md`.
 
 ## Arquitetura
 
@@ -442,3 +494,5 @@ O [roteiro detalhado](docs/bip_iv.md) explica entradas, memória e acompanhament
 das saídas. A revisão visual dos botões/animações permanece manual; montagem
 e execução das instruções foram efetivamente testadas. Nenhum ajuste na
 gramática do WebGALS foi necessário.
+
+</details>

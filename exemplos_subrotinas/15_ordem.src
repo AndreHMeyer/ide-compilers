@@ -1,0 +1,14 @@
+int subtrair(int a, int b) {
+    return a - b;
+}
+
+int dobro(int x) {
+    return x + x;
+}
+
+int main() {
+    int x = 5;
+    print(subtrair(20, x), subtrair(x, 20));
+    print(subtrair(50, subtrair(10, 3)), dobro(dobro(x)));
+    return 0;
+}

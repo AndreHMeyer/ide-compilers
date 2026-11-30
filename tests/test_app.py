@@ -60,6 +60,27 @@ class IDEAppTests(unittest.TestCase):
         self.assertFalse(self.app.generated_assembly)
         self.assertIn('Assembly não gerado', self.output())
 
+    def test_subroutine_export_error_and_recompile(self):
+        source = 'int dobro(int x){return x+x;} int main(){print(dobro(5));return 0;}'
+        self.enter(source)
+        self.app.compile_button.invoke()
+        asm = self.app.generated_assembly
+        self.assertIn('CALL ', asm)
+        self.app.copy_assembly()
+        self.assertEqual(self.root.clipboard_get(), asm)
+        path = self.folder / 'dobro.asm'
+        with patch('ide.app.filedialog.asksaveasfilename', return_value=str(path)):
+            self.assertTrue(self.app.save_assembly())
+        self.assertEqual(path.read_text(encoding='utf-8'), asm)
+        self.enter(source.replace('dobro(5)', 'dobro()'))
+        self.app.compile_button.invoke()
+        self.assertIn('recebeu 0', self.output())
+        self.assertFalse(self.app.generated_assembly)
+        self.assertIn('disabled', self.app.save_asm_button.state())
+        self.enter(source)
+        self.app.compile_button.invoke()
+        self.assertEqual(self.app.generated_assembly, asm)
+
     def setUp(self) -> None:
         self.root = tk.Tk()
         self.app = IDEApp(self.root)

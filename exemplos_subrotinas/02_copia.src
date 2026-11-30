@@ -1,0 +1,13 @@
+int alterar(int numero) {
+    numero = 100;
+    return numero;
+}
+
+int main() {
+    int valor = 10;
+    int resultado = alterar(valor);
+
+    print(valor, resultado);
+
+    return 0;
+}

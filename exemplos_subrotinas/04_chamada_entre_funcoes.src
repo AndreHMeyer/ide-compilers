@@ -1,0 +1,13 @@
+int dobro(int valor) {
+    return valor + valor;
+}
+
+int calcular(int valor) {
+    return dobro(valor) + 5;
+}
+
+int main() {
+    print(calcular(10));
+
+    return 0;
+}

@@ -1,0 +1,28 @@
+int dados[3];
+
+int mudarGlobal() {
+    dados[0] = 99;
+    return 1;
+}
+
+int consultar(int v[], int i) {
+    int anterior = v[0];
+    v[0] = 100;
+    return anterior + v[i];
+}
+
+int encaminhar(int v[]) {
+    return consultar(v, 1);
+}
+
+int main() {
+    int outro[2];
+    dados[0] = 10;
+    dados[1] = 20;
+    dados[2] = 30;
+    outro[0] = 2;
+    outro[1] = 3;
+    print(consultar(dados, mudarGlobal()), dados[0]);
+    print(encaminhar(outro), outro[0], encaminhar(dados));
+    return 0;
+}

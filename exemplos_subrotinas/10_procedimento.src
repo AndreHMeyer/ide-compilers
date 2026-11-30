@@ -1,0 +1,9 @@
+void mostrar(int numero) {
+    print(numero);
+}
+
+int main() {
+    mostrar(10);
+
+    return 0;
+}

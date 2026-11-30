@@ -1,0 +1,13 @@
+int dobro(int valor) {
+    return valor + valor;
+}
+
+int somar(int a, int b) {
+    return a + b;
+}
+
+int main() {
+    print(somar(dobro(2), dobro(3)));
+
+    return 0;
+}

@@ -1,0 +1,19 @@
+[
+  {"name":"01_constante","assembly":"01_constante.asm","outputs":[42]},
+  {"name":"02_copia","assembly":"02_copia.asm","outputs":[10,100],"memory":{"v3_valor":[10],"v4_resultado":[100]}},
+  {"name":"03_expressao","assembly":"03_expressao.asm","outputs":[30]},
+  {"name":"04_chamada_entre_funcoes","assembly":"04_chamada_entre_funcoes.asm","outputs":[25]},
+  {"name":"05_condicional","assembly":"05_condicional.asm","outputs":[20]},
+  {"name":"06_laco","assembly":"06_laco.asm","outputs":[10]},
+  {"name":"07_chamada_aninhada","assembly":"07_chamada_aninhada.asm","outputs":[10]},
+  {"name":"08_quantidade","error":"espera 2"},
+  {"name":"09_inexistente","error":"não existe"},
+  {"name":"10_procedimento","assembly":"10_procedimento.asm","outputs":[10]},
+  {"name":"11_vetores","assembly":"11_vetores.asm","outputs":[30,99,5,2,119],"memory":{"v0_dados":[99,20,30]}},
+  {"name":"12_retorno_antecipado","assembly":"12_retorno_antecipado.asm","outputs":[3,-1]},
+  {"name":"13_booleanos","assembly":"13_booleanos.asm","outputs":[1,0,0,1,8,42]},
+  {"name":"14_limites","assembly":"14_limites.asm","outputs":[-32768,32767,-32767]},
+  {"name":"15_ordem","assembly":"15_ordem.asm","outputs":[15,-15,43,20]},
+  {"name":"16_chamadas_em_laco","assembly":"16_chamadas_em_laco.asm","outputs":[10,10,10]},
+  {"name":"17_locais","assembly":"17_locais.asm","outputs":[12,0]}
+]
